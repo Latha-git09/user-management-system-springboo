@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit User </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .navbar-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .nav-btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+        
+        .edit-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #667eea;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-control.is-invalid {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+        
+        .invalid-feedback {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .user-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .user-info p {
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .navbar-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .edit-container {
+                margin: 0 10px;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+	</head>
+	<body>
+	    <nav class="navbar">
+	        <a href="/users" class="navbar-brand"> User Management</a>
+	        <div class="navbar-actions">
+	            <a href="/users" class="nav-btn nav-btn-secondary">📋 Back to Users</a>
+	        </div>
+	    </nav>
+
+	    <div class="edit-container">
+	        <div class="header">
+	            <h1>✏️ Edit User</h1>
+	            <p>Update user information</p>
+	        </div>
+
+	        <div class="content">
+	            <div class="user-info">
+	                <h3>📝 Editing User Details</h3>
+	                <p><strong>User ID:</strong> <span th:text="${user.id}">ID</span></p>
+	                <p><strong>Created:</strong> <span th:text="${#temporals.format(user.createdDate, 'MMM dd, yyyy HH:mm')}">Date</span></p>
+	                <p><strong>Last Updated:</strong> <span th:text="${#temporals.format(user.updatedDate, 'MMM dd, yyyy HH:mm')}">Date</span></p>
+	            </div>
+
+	            <form th:action="@{/users/edit}" th:object="${user}" method="post">
+	                <!-- Hidden fields to preserve data -->
+	                <input type="hidden" th:field="*{id}" />
+	                <input type="hidden" th:field="*{createdDate}" />
+	                <input type="hidden" th:field="*{updatedDate}" />
+	                <input type="hidden" th:field="*{active}" />
+
+	                <div class="form-row">
+	                    <div class="form-group">
+	                        <label class="form-label">First Name</label>
+	                        <div class="input-with-icon">
+	                            <span class="input-icon">👤</span>
+	                            <input type="text" class="form-control"
+	                                   th:field="*{firstName}"
+	                                   th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid' : ''"
+	                                   placeholder="Enter first name">
+	                        </div>
+	                        <div class="invalid-feedback" th:if="${#fields.hasErrors('firstName')}"
+	                             th:errors="*{firstName}"></div>
+	                    </div>
+
+	                    <div class="form-group">
+	                        <label class="form-label">Last Name</label>
+	                        <div class="input-with-icon">
+	                            <span class="input-icon">👤</span>
+	                            <input type="text" class="form-control"
+	                                   th:field="*{lastName}"
+	                                   th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid' : ''"
+	                                   placeholder="Enter last name">
+	                        </div>
+	                        <div class="invalid-feedback" th:if="${#fields.hasErrors('lastName')}"
+	                             th:errors="*{lastName}"></div>
+	                    </div>
+	                </div>
+
+	                <div class="form-group">
+	                    <label class="form-label">Username</label>
+	                    <div class="input-with-icon">
+	                        <span class="input-icon">🏷️</span>
+	                        <input type="text" class="form-control"
+	                               th:field="*{username}"
+	                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''"
+	                               placeholder="Enter username">
+	                    </div>
+	                    <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}"
+	                         th:errors="*{username}"></div>
+	                </div>
+
+	                <div class="form-group">
+	                    <label class="form-label">Email Address</label>
+	                    <div class="input-with-icon">
+	                        <span class="input-icon">📧</span>
+	                        <input type="email" class="form-control"
+	                               th:field="*{email}"
+	                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+	                               placeholder="Enter email address">
+	                    </div>
+	                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+	                         th:errors="*{email}"></div>
+	                </div>
+
+	                <div class="form-group">
+	                    <label class="form-label">Phone Number</label>
+	                    <div class="input-with-icon">
+	                        <span class="input-icon">📱</span>
+	                        <input type="tel" class="form-control"
+	                               th:field="*{phone}"
+	                               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''"
+	                               placeholder="Enter phone number">
+	                    </div>
+	                    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}"
+	                         th:errors="*{phone}"></div>
+	                </div>
+
+	                <div class="form-group">
+	                    <label class="form-label">Password</label>
+	                    <div class="input-with-icon">
+	                        <span class="input-icon">🔒</span>
+	                        <input type="password" class="form-control"
+	                               th:field="*{password}"
+	                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
+	                               placeholder="Enter new password">
+	                    </div>
+	                    <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}"
+	                         th:errors="*{password}"></div>
+	                </div>
+
+	                <div class="form-actions">
+	                    <button type="submit" class="btn btn-primary">💾 Update User</button>
+	                    <a href="/users" class="btn btn-secondary">❌ Cancel</a>
+	                </div>
+	            </form>
+	        </div>
+	    </div>
+	</body>
+	</html>
